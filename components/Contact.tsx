@@ -56,7 +56,7 @@ export default function Contact() {
           <button
             type='button'
             onClick={copy}
-            className='inline-flex items-center justify-center gap-3 rounded-full border border-white/15 px-6 py-4 font-mono text-sm text-bone-muted transition hover:border-white/30 hover:text-bone'
+            className='inline-flex min-w-0 items-center justify-center gap-2 rounded-full border border-white/15 px-4 py-4 font-mono text-[12px] min-[380px]:text-[13px] sm:gap-3 sm:px-6 sm:text-sm text-bone-muted transition hover:border-white/30 hover:text-bone'
             aria-label='Copy email address'
           >
             <span className='truncate'>{profile.email}</span>

@@ -52,6 +52,15 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    id: 0,
+    title: 'Horeca Experts',
+    category: 'Corporate · Brand & catalog site',
+    des: 'Official website for a Lebanese beverage distributor serving the HORECA sector, showcasing premium brands like 1883, Monbana and Dr. Smoothie, plus menu development, training and consultancy services.',
+    img: '/horeca.png',
+    tags: ['JavaScript', 'jQuery', 'Bootstrap'],
+    href: 'https://horecaexperts.com/',
+  },
+  {
     id: 1,
     title: 'Orcania DEX',
     category: 'Web3 · Decentralized exchange',

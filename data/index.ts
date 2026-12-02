@@ -1,218 +1,145 @@
+// All site content lives here. Edit this file to update the portfolio.
+
+export const profile = {
+  name: 'Aram Istamboulian',
+  shortName: 'Aram',
+  role: 'Frontend Engineer',
+  location: 'Beirut, Lebanon',
+  timezone: 'Asia/Beirut',
+  email: 'aramistamboulian961@gmail.com',
+  available: true,
+  headline: 'I build fast, polished interfaces for the web.',
+  intro:
+    'I work in React, Next.js and TypeScript, and I turn product ideas into interfaces that feel considered, from Web3 exchanges to brand sites and dashboards.',
+  about: [
+    'I care about the details people feel but rarely notice: how quickly a page responds, how a layout holds up on a small screen, how an interaction eases in.',
+    'I have shipped decentralized apps, marketing sites and internal tools, working closely with designers and backend teams to get from idea to production.',
+  ],
+};
+
 export const navItems = [
   { name: 'About', link: '#about' },
-  { name: 'Projects', link: '#projects' },
-  { name: 'Testimonials', link: '#testimonials' },
+  { name: 'Work', link: '#work' },
+  { name: 'Experience', link: '#experience' },
   { name: 'Contact', link: '#contact' },
 ];
 
-export const gridItems = [
-  {
-    id: 1,
-    title: 'I prioritize client collaboration, fostering open communication ',
-    description: '',
-    className: 'lg:col-span-3 md:col-span-6 md:row-span-4 lg:min-h-[60vh]',
-    imgClassName: 'w-full h-full',
-    titleClassName: 'justify-end',
-    img: '/pxfuel.jpg',
-    spareImg: '',
-  },
-  {
-    id: 2,
-    title: 'Flexible with time zone communications.',
-    description: '',
-    className: 'lg:col-span-2 md:col-span-3 md:row-span-2',
-    imgClassName: '',
-    titleClassName: 'justify-start',
-    img: '',
-    spareImg: '',
-  },
-  {
-    id: 3,
-    title: 'My tech stack',
-    description: 'I constantly try to improve',
-    className: 'lg:col-span-2 md:col-span-3 md:row-span-2',
-    imgClassName: '',
-    titleClassName: 'justify-center',
-    img: '',
-    spareImg: '',
-  },
-  {
-    id: 4,
-    title: 'Tech enthusiast with a passion for development.',
-    description: '',
-    className: 'lg:col-span-2 md:col-span-3 md:row-span-1',
-    imgClassName: '',
-    titleClassName: 'justify-start',
-    img: '/grid.svg',
-    spareImg: '/b4.svg',
-  },
-
-  {
-    id: 5,
-    title: 'Artful Animations, Seamless Code',
-    description: 'Philosophy in Motion',
-    className: 'md:col-span-3 md:row-span-2',
-    imgClassName: 'absolute right-0 bottom-0 md:w-96 w-60',
-    titleClassName: 'justify-center md:justify-start lg:justify-center',
-    img: '/b5.svg',
-    spareImg: '/grid.svg',
-  },
-  {
-    id: 6,
-    title: 'Do you want to start a project together?',
-    description: '',
-    className: 'lg:col-span-2 md:col-span-3 md:row-span-1',
-    imgClassName: '',
-    titleClassName: 'justify-center md:max-w-full max-w-60 text-center',
-    img: '',
-    spareImg: '',
-  },
+export const stack = [
+  'React',
+  'Next.js',
+  'TypeScript',
+  'JavaScript',
+  'Tailwind CSS',
+  'Node.js',
+  'Framer Motion',
+  'Web3 / ethers',
+  'REST & GraphQL',
+  'Git',
+  'Figma',
+  'Vercel',
 ];
 
-export const projects = [
+export type Project = {
+  id: number;
+  title: string;
+  category: string;
+  year?: string;
+  des: string;
+  img: string;
+  tags: string[];
+  href: string;
+};
+
+export const projects: Project[] = [
   {
     id: 1,
-    title: 'Orcania Dex',
-    des: 'Orcania DEX: Next-gen decentralized exchange with ultra-low swapping fees (<0.2%), minimal gas fees, and self-sustaining liquidity.',
+    title: 'Orcania DEX',
+    category: 'Web3 · Decentralized exchange',
+    des: 'Next-gen decentralized exchange with ultra-low swap fees (under 0.2%), minimal gas costs and self-sustaining liquidity.',
     img: '/orcania.png',
-    iconLists: ['/next.svg', '/tail.svg', '/ts.svg'],
-    link: '/ui.earth.com',
+    tags: ['Next.js', 'Tailwind', 'TypeScript'],
     href: 'https://dex.orcania.io/',
   },
   {
     id: 2,
-    title: 'SandWalk Crowdfunding landing Page',
-    des: 'Find your Oasis. Build and fund projects, connect with your community and reap exclusive rewards.',
-    img: '/image.png',
-    iconLists: ['/next.svg', '/tail.svg', '/ts.svg'],
-    link: '/sandwalk.co',
+    title: 'SandWalk',
+    category: 'Crowdfunding · Landing page',
+    des: 'Find your oasis. Build and fund projects, connect with your community and reap exclusive rewards.',
+    img: '/sandwalk.png',
+    tags: ['Next.js', 'Tailwind', 'TypeScript'],
     href: 'https://sandwalk.co',
   },
   {
     id: 3,
-    title: 'O millimetre pres',
-    des: 'O-Millimetre presents a curated collection of high-end furnishings, including renowned brands like MillerKnoll, Knoll, and Muuto',
+    title: 'O-Millimètre Près',
+    category: 'E-commerce · Furniture',
+    des: 'A curated collection of high-end furnishings from renowned brands like MillerKnoll, Knoll and Muuto.',
     img: '/omillimetre.png',
-    iconLists: ['/re.svg', '/tail.svg', '/ts.svg'],
+    tags: ['React', 'Tailwind', 'TypeScript'],
     href: 'https://www.o-millimetrepres.com/fr',
   },
-  // {
-  //   id: 4,
-  //   title: 'Animated Apple Iphone 3D Website',
-  //   des: 'Recreated the Apple iPhone 15 Pro website, combining GSAP animations and Three.js 3D effects..',
-  //   img: '/p4.svg',
-  //   iconLists: ['/next.svg', '/tail.svg', '/ts.svg', '/three.svg', '/gsap.svg'],
-  //   link: '/ui.apple.com',
-  //   href: '',
-  // },
 ];
 
-export const testimonials = [
-  {
-    quote:
-      "Collaborating with Adrian was an absolute pleasure. His professionalism, promptness, and dedication to delivering exceptional results were evident throughout our project. Adrian's enthusiasm for every facet of development truly stands out. If you're seeking to elevate your website and elevate your brand, Adrian is the ideal partner.",
-    name: 'Michael Johnson',
-    title: 'Director of AlphaStream Technologies',
-  },
-  {
-    quote:
-      "Collaborating with Adrian was an absolute pleasure. His professionalism, promptness, and dedication to delivering exceptional results were evident throughout our project. Adrian's enthusiasm for every facet of development truly stands out. If you're seeking to elevate your website and elevate your brand, Adrian is the ideal partner.",
-    name: 'Michael Johnson',
-    title: 'Director of AlphaStream Technologies',
-  },
-  {
-    quote:
-      "Collaborating with Adrian was an absolute pleasure. His professionalism, promptness, and dedication to delivering exceptional results were evident throughout our project. Adrian's enthusiasm for every facet of development truly stands out. If you're seeking to elevate your website and elevate your brand, Adrian is the ideal partner.",
-    name: 'Michael Johnson',
-    title: 'Director of AlphaStream Technologies',
-  },
-  {
-    quote:
-      "Collaborating with Adrian was an absolute pleasure. His professionalism, promptness, and dedication to delivering exceptional results were evident throughout our project. Adrian's enthusiasm for every facet of development truly stands out. If you're seeking to elevate your website and elevate your brand, Adrian is the ideal partner.",
-    name: 'Michael Johnson',
-    title: 'Director of AlphaStream Technologies',
-  },
-  {
-    quote:
-      "Collaborating with Adrian was an absolute pleasure. His professionalism, promptness, and dedication to delivering exceptional results were evident throughout our project. Adrian's enthusiasm for every facet of development truly stands out. If you're seeking to elevate your website and elevate your brand, Adrian is the ideal partner.",
-    name: 'Michael Johnson',
-    title: 'Director of AlphaStream Technologies',
-  },
-];
+export type Experience = {
+  id: number;
+  role: string;
+  company: string;
+  period?: string; // e.g. '2023 — Present'
+  location?: string;
+  desc: string;
+  tags: string[];
+};
 
-export const companies = [
+export const workExperience: Experience[] = [
   {
     id: 1,
-    name: 'cloudinary',
-    img: '/cloud.svg',
-    nameImg: '/cloudName.svg',
+    role: 'Frontend Engineer',
+    company: 'Blockify',
+    desc: 'Building high-performance, dynamic web apps with React, Next.js and Tailwind CSS.',
+    tags: ['React', 'Next.js', 'Tailwind'],
   },
   {
     id: 2,
-    name: 'appwrite',
-    img: '/app.svg',
-    nameImg: '/appName.svg',
+    role: 'Frontend Developer',
+    company: 'Orcania.io',
+    desc: 'Built decentralized applications and the Orcania DEX interface with React, Next.js and Bulma.',
+    tags: ['Web3', 'React', 'Next.js'],
   },
   {
     id: 3,
-    name: 'HOSTINGER',
-    img: '/host.svg',
-    nameImg: '/hostName.svg',
+    role: 'Full Stack Developer',
+    company: 'Codi.tech',
+    desc: 'Built full-stack web applications with React, Node.js, Next.js and Tailwind CSS.',
+    tags: ['Node.js', 'React', 'Next.js'],
   },
   {
     id: 4,
-    name: 'stream',
-    img: '/s.svg',
-    nameImg: '/streamName.svg',
-  },
-  {
-    id: 5,
-    name: 'docker.',
-    img: '/dock.svg',
-    nameImg: '/dockerName.svg',
+    role: 'Volunteer Team Lead',
+    company: 'Offre Joie (NGO)',
+    desc: 'Led an international volunteer team rebuilding homes damaged by the Beirut port explosion.',
+    tags: ['Leadership', 'Community'],
   },
 ];
 
-export const workExperience = [
+export const approach = [
   {
-    id: 1,
-    title: 'Frontend Engineer - Blockify',
-    desc: 'Front End Developer @Blockify, expert in React.js, Next.js, and Tailwind CSS, creating high-performance, dynamic web apps.',
-    className: 'md:col-span-2',
-    thumbnail: '/exp1.svg',
+    step: '01',
+    title: 'Plan & strategy',
+    desc: 'We align on goals, audience and scope, then map the site structure, key flows and what success looks like.',
   },
   {
-    id: 2,
-    title: 'Full Stack Developer - Codi.tech',
-    desc: 'Full Stack Developer @Codi.tech, expert in React.js, Node.js, Next.js, and Tailwind CSS, building high-performance, dynamic web applications across the stack.',
-    className: 'md:col-span-2', // change to md:col-span-2
-    thumbnail: '/exp2.svg',
+    step: '02',
+    title: 'Design & build',
+    desc: 'I turn designs into production code, sharing progress early so you see the product take shape and can steer it.',
   },
   {
-    id: 3,
-    title: 'Volunteer Team Lead - Offre Joie, (NGO)',
-    desc: 'Led an international team to reconstruct buildings damaged by the Beirut port explosion',
-    className: 'md:col-span-2', // change to md:col-span-2
-    thumbnail: '/exp3.svg',
-  },
-  {
-    id: 4,
-    title: 'Frontend Developer - Orcania.io',
-    desc: 'Front End Developer @Orcania.io, specializing in Web3.0 technologies, expert in React.js, Next.js, and BulmaCSS, creating high-performance, dynamic decentralized applications.',
-    className: 'md:col-span-2',
-    thumbnail: '/exp4.svg',
+    step: '03',
+    title: 'Launch & iterate',
+    desc: 'I ship, measure and refine: performance, accessibility and the details that make the experience feel finished.',
   },
 ];
 
 export const socialMedia = [
-  {
-    id: 1,
-    img: '/git.svg',
-    href: 'https://github.com/Aram-961',
-  },
-  {
-    id: 2,
-    img: '/link.svg',
-    href: 'https://www.linkedin.com/in/aramistaa/',
-  },
+  { id: 1, name: 'GitHub', href: 'https://github.com/Aram-961' },
+  { id: 2, name: 'LinkedIn', href: 'https://www.linkedin.com/in/aramistaa/' },
 ];

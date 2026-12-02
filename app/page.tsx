@@ -1,31 +1,23 @@
-'use client';
-
-import { navItems } from '@/data';
-
+import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
-import Grid from '@/components/Grid';
-import Footer from '@/components/Footer';
-import Clients from '@/components/Clients';
-import Approach from '@/components/Approach';
+import About from '@/components/About';
+import Work from '@/components/Work';
 import Experience from '@/components/Experience';
-import RecentProjects from '@/components/RecentProjects';
-import { FloatingNav } from '@/components/ui/FloatingNavbar';
+import Approach from '@/components/Approach';
+import Contact from '@/components/Contact';
 
-const Home = () => {
+export default function Home() {
   return (
-    <main className='relative bg-black-100 flex justify-center items-center flex-col overflow-hidden mx-auto sm:px-10 px-5'>
-      <div className='max-w-7xl w-full'>
-        <FloatingNav navItems={navItems} />
+    <>
+      <Navbar />
+      <main className='relative overflow-x-clip'>
         <Hero />
-        <Grid />
-        <RecentProjects />
-        {/* <Clients /> */}
+        <About />
+        <Work />
         <Experience />
         <Approach />
-        <Footer />
-      </div>
-    </main>
+        <Contact />
+      </main>
+    </>
   );
-};
-
-export default Home;
+}

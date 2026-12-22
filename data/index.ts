@@ -70,6 +70,17 @@ export const defaultContent: SiteContent = {
     heading: 'Recent projects, *shipped to production.*',
     projects: [
       {
+        id: 'prospera',
+        visible: true,
+        title: 'Prospera Real Estate System',
+        category: 'Full Brokerage System',
+        year: '2026',
+        description: '',
+        image: '',
+        tags: [],
+        url: 'https://prospera-real-estate-nu.vercel.app/',
+      },
+      {
         id: 'horeca-experts',
         visible: true,
         title: 'Horeca Experts',
@@ -122,6 +133,16 @@ export const defaultContent: SiteContent = {
   experience: {
     heading: "Where I've *worked.*",
     jobs: [
+      {
+        id: 'roof-11',
+        visible: true,
+        role: 'Software engineer',
+        company: 'Roof 11',
+        period: 'Nov 2026 - Present',
+        location: 'on-site',
+        description: '',
+        tags: ['Engineer'],
+      },
       {
         id: 'blockify',
         visible: true,

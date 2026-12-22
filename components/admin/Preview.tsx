@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Monitor, Smartphone } from 'lucide-react';
 
 import type { SiteContent } from '@/lib/content/schema';
@@ -31,8 +31,7 @@ export default function Preview({
   );
   const [space, setSpace] = useState({ width: 0, height: 0 });
   const [ready, setReady] = useState(false);
-  const select = useRef(onSelect);
-  select.current = onSelect;
+  const select = useEffectEvent(onSelect);
 
   useEffect(() => {
     if (!holder.current) return;
@@ -48,7 +47,7 @@ export default function Preview({
     const receive = (event: MessageEvent<FromPreview>) => {
       if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
       if (event.data?.type === 'preview:ready') setReady(true);
-      if (event.data?.type === 'preview:select') select.current(event.data);
+      if (event.data?.type === 'preview:select') select(event.data);
     };
     window.addEventListener('message', receive);
     return () => window.removeEventListener('message', receive);

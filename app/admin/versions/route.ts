@@ -9,7 +9,7 @@ const answer = (result: HistoryResult, status = 200) => reply(result, status);
 
 /** Lists the published versions, newest first. */
 export async function GET() {
-  if (!isSignedIn()) return answer({ ok: false, reason: 'signed-out' }, 401);
+  if (!(await isSignedIn())) return answer({ ok: false, reason: 'signed-out' }, 401);
   const store = await getStore();
   if (!store) return answer({ ok: false, reason: 'no-storage' }, 503);
   try {

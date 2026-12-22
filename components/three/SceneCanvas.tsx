@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { cn } from '@/lib/utils';
 import type { Scene, SceneContext } from './types';
@@ -41,14 +41,14 @@ const whenIdle = (run: () => void) => {
  */
 export default function SceneCanvas<S extends Scene>({ create, onReady, className }: Props<S>) {
   const holder = useRef<HTMLDivElement>(null);
-  const latest = useRef({ create, onReady });
-  latest.current = { create, onReady };
+  const build = useEffectEvent(create);
+  const report = useEffectEvent((scene: S | null) => onReady?.(scene));
 
   useEffect(() => {
     const root = holder.current;
     if (!root) return;
     if (!canDraw()) {
-      latest.current.onReady?.(null);
+      report(null);
       return;
     }
 
@@ -104,21 +104,21 @@ export default function SceneCanvas<S extends Scene>({ create, onReady, classNam
     const start = async () => {
       started = true;
       try {
-        const built = await latest.current.create({ canvas, quality, still: motion.matches });
+        const built = await build({ canvas, quality, still: motion.matches });
         if (gone) {
           built.dispose();
           return;
         }
         scene = built;
         fit();
-        latest.current.onReady?.(built);
+        report(built);
         canvas.style.opacity = '1';
         update();
       } catch (error) {
         // No WebGL, or the graphics driver refused: the page works without it
         console.warn('3D scene skipped', error);
         canvas.remove();
-        if (!gone) latest.current.onReady?.(null);
+        if (!gone) report(null);
       }
     };
 

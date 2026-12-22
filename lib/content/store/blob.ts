@@ -16,6 +16,10 @@ import {
 //
 // Preview deployments write to their own folder and fall back to the live
 // content for reading, so publishing from a preview can't change the live site.
+//
+// The library stays at exactly 3.0.0 for now. From 3.0.1 on it uses the built-in
+// fetch, whose answers Next.js keeps between builds, so a new deployment could
+// show content from before the last publish.
 const isLive = process.env.VERCEL_ENV !== 'preview';
 const folder = isLive ? 'live' : 'preview';
 const currentPath = (from: string) => `${from}/current.json`;

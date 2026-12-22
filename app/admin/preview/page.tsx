@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Preview', robots: { index: false, fo
 
 /** The site as it would look with the changes in the dashboard, which shows this in a frame. */
 export default async function Preview() {
-  if (!isSignedIn()) redirect('/admin');
+  if (!(await isSignedIn())) redirect('/admin');
   const { content } = await getPublished();
   return <PreviewPage initial={content} />;
 }

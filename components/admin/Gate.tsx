@@ -8,6 +8,7 @@ export default function Gate({ title, children }: { title: string; children: Rea
         <h1 className='text-3xl font-semibold tracking-tight'>{title}</h1>
         {children}
         <p className='mt-10 border-t border-white/[0.08] pt-4 text-sm'>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- <Link> can show the page as it was before the last publish */}
           <a href='/' className='text-bone-muted transition hover:text-bone'>
             Back to the site
           </a>

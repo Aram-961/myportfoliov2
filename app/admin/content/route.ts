@@ -10,8 +10,8 @@ const answer = (result: PublishResult, status = 200) => reply(result, status);
 
 /** Publishes: saves the content and refreshes the public page. */
 export async function POST(request: Request) {
-  if (!isSameOrigin()) return answer({ ok: false, reason: 'failed' }, 403);
-  if (!isSignedIn()) return answer({ ok: false, reason: 'signed-out' }, 401);
+  if (!isSameOrigin(request)) return answer({ ok: false, reason: 'failed' }, 403);
+  if (!(await isSignedIn())) return answer({ ok: false, reason: 'signed-out' }, 401);
 
   const body = await readJson(request);
   const result = validateContent(body.content);

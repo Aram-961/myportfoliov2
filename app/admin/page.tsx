@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 
 import Dashboard from '@/components/admin/Dashboard';
@@ -32,7 +33,7 @@ function Setup() {
 
 export default async function AdminPage() {
   if (!isPasswordSet()) return <Setup />;
-  if (!isSignedIn()) {
+  if (!(await isSignedIn())) {
     return (
       <Gate title='Sign in to edit your site'>
         <LoginForm />
@@ -42,10 +43,12 @@ export default async function AdminPage() {
 
   const [published, store] = await Promise.all([getPublished(), getStore()]);
   return (
-    <Dashboard
-      published={published}
-      hasStorage={store !== null}
-      isPreviewDeployment={process.env.VERCEL_ENV === 'preview'}
-    />
+    <Suspense>
+      <Dashboard
+        published={published}
+        hasStorage={store !== null}
+        isPreviewDeployment={process.env.VERCEL_ENV === 'preview'}
+      />
+    </Suspense>
   );
 }

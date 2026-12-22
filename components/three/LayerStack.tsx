@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 
 import SceneCanvas from './SceneCanvas';
 import type { LayerContent } from './scenes/layer-art';
@@ -21,34 +21,33 @@ export default function LayerStack({
   onUnavailable?: () => void;
   className?: string;
 }) {
-  const latest = useRef({ content, initial, drive, onUnavailable });
-  latest.current = { content, initial, drive, onUnavailable };
   const scene = useRef<LayerStackScene | null>(null);
   const still = useRef(false);
   const stop = useRef<(() => void) | null>(null);
 
-  const create = useCallback(async (context: SceneContext) => {
+  const create = async (context: SceneContext) => {
     still.current = context.still;
     const { createLayerStack } = await import('./scenes/layer-stack');
-    return createLayerStack(context, latest.current.content, latest.current.initial(context.still));
-  }, []);
+    return createLayerStack(context, content, initial(context.still));
+  };
 
-  const onReady = useCallback((ready: LayerStackScene | null) => {
+  const onReady = (ready: LayerStackScene | null) => {
     stop.current?.();
     stop.current = null;
     scene.current = ready;
     if (ready) {
-      ready.setContent(latest.current.content);
-      stop.current = latest.current.drive(ready, still.current);
+      ready.setContent(content);
+      stop.current = drive(ready, still.current);
     } else {
-      latest.current.onUnavailable?.();
+      onUnavailable?.();
     }
-  }, []);
+  };
 
   // The public page never changes while it's open, but the dashboard's preview does
   const key = JSON.stringify(content);
+  const redraw = useEffectEvent(() => scene.current?.setContent(content));
   useEffect(() => {
-    const id = setTimeout(() => scene.current?.setContent(latest.current.content), 150);
+    const id = setTimeout(redraw, 150);
     return () => clearTimeout(id);
   }, [key]);
 

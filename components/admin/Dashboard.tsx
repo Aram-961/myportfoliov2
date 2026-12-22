@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { use, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react';
+import { browser } from 'react-dom';
 import {
   ArrowUpRight,
   Eye,
@@ -40,6 +41,11 @@ const panels: { id: PanelId; name: string; keys: (keyof SiteContent)[] }[] = [
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const panelOf = (path: string) => panels.find((panel) => panel.keys.some((key) => key === path.split('.')[0]))?.id;
+/** Changes from an earlier visit that never went live */
+function unpublished({ content }: PublishedContent) {
+  const stored = readDraft();
+  return stored && !same(stored.content, content) ? stored : null;
+}
 /** Projects, jobs, steps and strengths fold; "work.projects.2.title" belongs to the third project */
 const entryOf = (path: string) => path.match(/^\w+\.\w+\.\d+/)?.[0];
 
@@ -77,11 +83,15 @@ export default function Dashboard({
   hasStorage: boolean;
   isPreviewDeployment: boolean;
 }) {
+  // The server can't see the draft in this browser, so it leaves the dashboard to the browser
+  use(browser('The draft is in localStorage.'));
+
+  const [restored] = useState(() => unpublished(published));
   const [live, setLive] = useState(published);
-  const [draft, setDraft] = useState(published.content);
+  const [draft, setDraft] = useState(restored ? restored.content : published.content);
   /** The published version the draft started from */
-  const [base, setBase] = useState(published.version);
-  const [loaded, setLoaded] = useState(false);
+  const [base, setBase] = useState(restored ? restored.base : published.version);
+  const [keeping, setKeeping] = useState(true);
 
   const [panel, setPanel] = useState<PanelId>('intro');
   const [open, setOpenItem] = useState<string | null>(null);
@@ -93,7 +103,9 @@ export default function Dashboard({
   const [showAll, setShowAll] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<'signed-out' | 'conflict' | 'failed' | null>(null);
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(
+    restored && { text: 'Your unpublished changes from last time are back.' }
+  );
   const form = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLElement>(null);
 
@@ -101,30 +113,18 @@ export default function Dashboard({
 
   // --- Keeping the draft in this browser
 
-  useEffect(() => {
-    const stored = readDraft();
-    if (stored && !same(stored.content, published.content)) {
-      setDraft(stored.content);
-      setBase(stored.base);
-      setNotice({ text: 'Your unpublished changes from last time are back.' });
-    }
-    setLoaded(true);
-    // Only when the dashboard opens
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const keep = useRef(() => {});
-  keep.current = () => {
-    if (!loaded) return;
+  const keep = () => {
+    if (!keeping) return;
     if (changed) writeDraft({ base, content: draft });
     else clearDraft();
   };
+  const keepLatest = useEffectEvent(keep);
   useEffect(() => {
-    const id = setTimeout(() => keep.current(), 300);
+    const id = setTimeout(keepLatest, 300);
     return () => clearTimeout(id);
-  }, [draft, base, changed, loaded]);
+  }, [draft, base, changed]);
   useEffect(() => {
-    const flush = () => keep.current();
+    const flush = () => keepLatest();
     window.addEventListener('pagehide', flush);
     return () => window.removeEventListener('pagehide', flush);
   }, []);
@@ -141,7 +141,7 @@ export default function Dashboard({
     const onKey = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
         event.preventDefault();
-        keep.current();
+        keepLatest();
         setNotice({ text: 'Your changes are kept in this browser. Publish to put them on your site.' });
       }
     };
@@ -290,19 +290,17 @@ export default function Dashboard({
   const discard = () => replaceDraft(live.content, 'Changes discarded.');
 
   const leave = async () => {
-    keep.current();
+    keep();
     if (await signOut()) window.location.reload();
     else setNotice({ text: 'Signing out didn’t work. Check your connection and try again.' });
   };
 
   const sections = visibleSections(draft);
-  const status = !loaded
-    ? ''
-    : changed
-      ? 'Unpublished changes'
-      : live.savedAt
-        ? `Published ${new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(live.savedAt))}`
-        : 'Nothing published yet';
+  const status = changed
+    ? 'Unpublished changes'
+    : live.savedAt
+      ? `Published ${new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(live.savedAt))}`
+      : 'Nothing published yet';
 
   return (
     <EditorContext.Provider value={editor}>
@@ -314,7 +312,7 @@ export default function Dashboard({
           <p role='status' className='flex min-w-0 items-center gap-2 text-sm text-bone-muted'>
             <span
               aria-hidden
-              className={cn('h-1.5 w-1.5 shrink-0 rounded-full', changed ? 'bg-accent' : 'bg-white/25', !loaded && 'opacity-0')}
+              className={cn('h-1.5 w-1.5 shrink-0 rounded-full', changed ? 'bg-accent' : 'bg-white/25')}
             />
             <span className='truncate'>{status}</span>
           </p>
@@ -379,7 +377,7 @@ export default function Dashboard({
               type='button'
               className={quietButton}
               onClick={() => {
-                keep.current();
+                keep();
                 window.location.reload();
               }}
             >
@@ -399,7 +397,7 @@ export default function Dashboard({
               type='button'
               className={plainButton}
               onClick={() => {
-                setLoaded(false); // stops the draft from being kept again while the page reloads
+                setKeeping(false); // or the draft would be kept again while the page reloads
                 clearDraft();
                 window.location.reload();
               }}

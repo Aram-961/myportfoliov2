@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useTransition, type FormEvent } from 'react';
+import { useRef, useState, useSyncExternalStore, useTransition, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 
@@ -8,17 +8,18 @@ import { signIn } from '@/lib/admin-api';
 import { cn } from '@/lib/utils';
 import { inputStyle } from './fields';
 
+const neverChanges = () => () => {};
+
 export default function LoginForm() {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
-  const [ready, setReady] = useState(false);
+  // False in the server's HTML and true once this script runs, so the button waits for it
+  const ready = useSyncExternalStore(neverChanges, () => true, () => false);
   const [sending, setSending] = useState(false);
   const [opening, startOpening] = useTransition();
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
   const busy = sending || opening;
-
-  useEffect(() => setReady(true), []);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();

@@ -21,7 +21,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang='en' className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
+    // data-scroll-behavior: opening another page jumps to its top instead of scrolling there smoothly
+    <html lang='en' data-scroll-behavior='smooth' className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
       <body className='font-sans'>{children}</body>
     </html>
   );

@@ -1,15 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 
 /** Runs `update` once at the start, then at most once per frame while the page scrolls or resizes. */
 export function useScrollEffect(update: () => void) {
-  const latest = useRef(update);
-  latest.current = update;
+  const latest = useEffectEvent(update);
 
   useEffect(() => {
     let request = 0;
     const run = () => {
       request = 0;
-      latest.current();
+      latest();
     };
     const schedule = () => {
       request ||= requestAnimationFrame(run);

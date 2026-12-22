@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, type PointerEvent } from 'react';
+import { useEffect, useRef, type PointerEvent } from 'react';
 
 import { cn } from '@/lib/utils';
 import SceneCanvas from './SceneCanvas';
@@ -22,17 +22,14 @@ export default function Globe({
   const scene = useRef<GlobeScene | null>(null);
   const last = useRef<{ x: number; y: number } | null>(null);
 
-  const place = useRef({ latitude, longitude });
-  place.current = { latitude, longitude };
-
-  const create = useCallback(async (context: SceneContext) => {
+  const create = async (context: SceneContext) => {
     const { createGlobe } = await import('./scenes/globe');
-    return createGlobe(context, place.current);
-  }, []);
-  const onReady = useCallback((ready: GlobeScene | null) => {
+    return createGlobe(context, { latitude, longitude });
+  };
+  const onReady = (ready: GlobeScene | null) => {
     scene.current = ready;
-    ready?.setPlace(place.current);
-  }, []);
+    ready?.setPlace({ latitude, longitude });
+  };
   useEffect(() => scene.current?.setPlace({ latitude, longitude }), [latitude, longitude]);
 
   const press = (event: PointerEvent<HTMLDivElement>) => {

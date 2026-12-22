@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Reorder, useDragControls } from 'framer-motion';
 import { ChevronDown, Eye, EyeOff, GripVertical, Plus, Trash2 } from 'lucide-react';
 
@@ -164,8 +164,10 @@ function Row<T extends Item>({
 export default function SortableList<T extends Item>(props: Props<T>) {
   const { draft, set, setOpen, notify, errorAt, hasErrorIn } = useEditor();
   const items = getIn(draft, props.path) as T[];
-  const latest = useRef(items);
-  latest.current = items;
+  const latest = useRef(items); // for Undo, which runs later
+  useEffect(() => {
+    latest.current = items;
+  }, [items]);
   const [spoken, setSpoken] = useState('');
   const listError = errorAt(props.path);
 

@@ -21,7 +21,7 @@ function watch(element: Element) {
   return () => observer?.unobserve(element);
 }
 
-export function useReveal<T extends Element>(): RefObject<T> {
+export function useReveal<T extends Element>(): RefObject<T | null> {
   const ref = useRef<T>(null);
   useEffect(() => (ref.current ? watch(ref.current) : undefined), []);
   return ref;

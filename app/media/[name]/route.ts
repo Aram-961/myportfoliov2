@@ -5,10 +5,11 @@ const notFound = () =>
   new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
 
 // Serves images uploaded in the dashboard. A name never changes its contents, so caches can keep it for good.
-export async function GET(_: Request, { params }: { params: { name: string } }) {
-  if (!mediaNamePattern.test(params.name)) return notFound();
+export async function GET(_: Request, { params }: { params: Promise<{ name: string }> }) {
+  const { name } = await params;
+  if (!mediaNamePattern.test(name)) return notFound();
   const store = await getStore();
-  const file = await store?.getMedia(params.name);
+  const file = await store?.getMedia(name);
   if (!file) return notFound();
 
   return new Response(file.body, {
@@ -16,7 +17,6 @@ export async function GET(_: Request, { params }: { params: { name: string } }) 
       'Content-Type': file.contentType,
       'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable',
       'X-Content-Type-Options': 'nosniff',
-      'Content-Security-Policy': "default-src 'none'; sandbox",
     },
   });
 }

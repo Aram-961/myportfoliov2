@@ -46,12 +46,9 @@ function Group({ title, hint, children }: { title: string; hint?: string; childr
   );
 }
 
-/** Every time zone this browser knows. Servers know a slightly different list, so it's read after loading. */
+/** Every time zone this browser knows */
 function useTimeZones(current: string) {
-  const [known, setKnown] = useState<string[]>([]);
-  useEffect(() => {
-    if ('supportedValuesOf' in Intl) setKnown(Intl.supportedValuesOf('timeZone'));
-  }, []);
+  const [known] = useState(() => ('supportedValuesOf' in Intl ? Intl.supportedValuesOf('timeZone') : []));
   const all = known.includes(current) ? known : [current, ...known];
   return all.map((value) => ({ value, label: value.replaceAll('_', ' ') }));
 }

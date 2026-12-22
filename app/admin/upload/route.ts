@@ -24,8 +24,8 @@ function imageType(file: Buffer) {
 }
 
 export async function POST(request: Request) {
-  if (!isSameOrigin()) return fail(403, 'This upload came from another site.');
-  if (!isSignedIn()) return fail(401, 'You’re signed out. Sign in again to upload.');
+  if (!isSameOrigin(request)) return fail(403, 'This upload came from another site.');
+  if (!(await isSignedIn())) return fail(401, 'You’re signed out. Sign in again to upload.');
 
   const store = await getStore();
   if (!store) return fail(503, 'Image storage isn’t connected yet.');

@@ -104,7 +104,7 @@ function GrowingText({
   rows,
   inputRef,
   ...props
-}: React.ComponentProps<'textarea'> & { inputRef?: React.RefObject<HTMLTextAreaElement> }) {
+}: React.ComponentProps<'textarea'> & { inputRef?: React.RefObject<HTMLTextAreaElement | null> }) {
   const own = useRef<HTMLTextAreaElement>(null);
   const ref = inputRef ?? own;
   useBrowserLayoutEffect(() => {

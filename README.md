@@ -1,6 +1,6 @@
 # Aram Istamboulian — Portfolio
 
-Personal portfolio built with Next.js 14, Three.js, Tailwind CSS and Framer Motion, with a dashboard for editing everything on it.
+Personal portfolio built with Next.js 16, Three.js, Tailwind CSS and Framer Motion, with a dashboard for editing everything on it.
 
 ## Develop
 

@@ -50,7 +50,9 @@ async function readJson(pathname: string): Promise<Stored | null> {
     return await within(10, async (abortSignal) => {
       const file = await get(pathname, { access: 'private', useCache: false, abortSignal });
       if (!file || file.statusCode !== 200) return null;
-      return { saved: parseSaved(await new Response(file.stream).text()), etag: file.blob.etag };
+      // Compressed answers carry a weak ETag (W/"…"), and writing only accepts the strong form.
+      const etag = file.blob.etag.replace(/^W\//, '');
+      return { saved: parseSaved(await new Response(file.stream).text()), etag };
     });
   } catch (error) {
     if (error instanceof BlobNotFoundError) return null;
@@ -133,13 +135,19 @@ export const blobStore: ContentStore = {
   },
 
   async getMedia(name) {
-    try {
-      const file = await get(mediaPath(name), { access: 'private' });
-      if (!file || file.statusCode !== 200) return null;
-      return { contentType: file.blob.contentType, body: file.stream };
-    } catch (error) {
-      if (error instanceof BlobNotFoundError) return null;
-      throw error;
-    }
+    const read = async (useCache: boolean) => {
+      try {
+        const file = await within(10, (abortSignal) =>
+          get(mediaPath(name), { access: 'private', useCache, abortSignal })
+        );
+        if (!file || file.statusCode !== 200) return null;
+        return { contentType: file.blob.contentType, body: file.stream };
+      } catch (error) {
+        if (error instanceof BlobNotFoundError) return null;
+        throw error;
+      }
+    };
+    // The cache can remember for a while that a file was missing, so ask the store itself before giving up.
+    return (await read(true)) ?? (await read(false));
   },
 };

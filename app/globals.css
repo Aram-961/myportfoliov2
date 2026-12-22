@@ -13,7 +13,7 @@
   }
 
   body {
-    @apply bg-ink text-bone antialiased;
+    @apply break-words bg-ink text-bone antialiased;
     font-feature-settings: 'ss01', 'cv11';
   }
 
@@ -42,6 +42,17 @@
   .chip {
     @apply inline-flex items-center rounded-full border border-white/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-bone-muted;
   }
+
+  /* One word of a heading. The wrapper hides it until it rises; the padding keeps descenders visible. */
+  .word {
+    @apply -mb-[0.14em] inline-block overflow-hidden pb-[0.14em] align-top;
+    padding-inline: 0.06em;
+    margin-inline: -0.06em;
+    overflow-wrap: anywhere;
+  }
+  .word > span {
+    @apply inline-block;
+  }
 }
 
 /* Subtle film grain over the whole page */
@@ -53,6 +64,136 @@
   z-index: 60;
   opacity: 0.035;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Hero: on phones the 3D layers sit above the text, on short screens they make room for it */
+@media (max-width: 767px) {
+  .hero-text-with-layers {
+    padding-top: calc(min(34svh, 300px) - 3.75rem);
+  }
+}
+@media (max-width: 767px) and (max-height: 699px) {
+  .hero-layers {
+    display: none;
+  }
+  .hero-text-with-layers {
+    padding-top: 0;
+  }
+}
+
+/* Projects pile up like sheets while scrolling */
+@media (min-width: 768px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .pile-item {
+    position: sticky;
+    top: calc(6rem + var(--i) * 0.7rem);
+  }
+  .pile-item:focus-within {
+    z-index: 1;
+  }
+  .pile-card {
+    transform: scale(calc(1 - var(--covered, 0) * 0.045));
+    transform-origin: center top;
+  }
+  .pile-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: #09090b;
+    opacity: calc(var(--covered, 0) * 0.62);
+  }
+}
+
+/* Process: every step gets room to scroll through, and one or two steps still leave enough for the build-up */
+.build-step {
+  min-height: max(min(64svh, 40rem), min(180svh, 110rem) / var(--steps));
+}
+@media (max-width: 767px) {
+  .build-step {
+    min-height: max(46svh, 130svh / var(--steps));
+  }
+  /* The steps scroll away underneath the 3D stage */
+  .build-stage {
+    height: 40svh;
+    margin-inline: -1.25rem;
+    background: linear-gradient(to bottom, #09090b 82%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .build-step {
+    min-height: 0;
+    padding-block: 2rem;
+  }
+}
+
+/* Dashboard */
+.is-preview section [data-item] {
+  cursor: pointer;
+}
+.is-preview section [data-item]:hover {
+  outline: 2px solid rgba(200, 245, 96, 0.7);
+  outline-offset: 6px;
+  border-radius: 1rem;
+}
+.notice {
+  animation: hero-rise 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+ * Entrances. The hidden starting state only applies when scripts can run and
+ * motion is welcome, so the content is always there without either.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal]:not([data-shown]) {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  [data-reveal][data-shown] {
+    transition:
+      opacity 0.7s ease var(--delay, 0s),
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s);
+  }
+
+  [data-words='visible']:not([data-shown]) .word > span {
+    transform: translateY(115%);
+  }
+  [data-words='visible'][data-shown] .word > span {
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 45ms);
+  }
+
+  /* If the page's script never arrives, show everything anyway */
+  html:not([data-ready]) [data-reveal]:not([data-shown]),
+  html:not([data-ready]) [data-words='visible']:not([data-shown]) .word > span {
+    animation: show 0s linear 5s forwards;
+  }
+}
+
+/* The hero doesn't wait for scripts at all */
+@media (prefers-reduced-motion: no-preference) {
+  [data-words='load'] .word > span {
+    animation: word-rise 1s cubic-bezier(0.22, 1, 0.36, 1) calc(0.1s + var(--i) * 60ms) backwards;
+  }
+  .hero-item {
+    animation: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) backwards;
+  }
+}
+
+@keyframes show {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes word-rise {
+  from {
+    transform: translateY(115%);
+  }
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

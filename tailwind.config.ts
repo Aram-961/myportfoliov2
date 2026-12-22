@@ -15,12 +15,13 @@ const config = {
         bone: {
           DEFAULT: '#ededea',
           muted: '#a1a1a6',
-          dim: '#6b6b72',
+          dim: '#7d7d85',
         },
         accent: {
           DEFAULT: '#c8f560',
           soft: 'rgba(200, 245, 96, 0.12)',
         },
+        danger: '#ff9385',
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],

@@ -1,23 +1,20 @@
-import Navbar from '@/components/Navbar';
-import Hero from '@/components/Hero';
-import About from '@/components/About';
-import Work from '@/components/Work';
-import Experience from '@/components/Experience';
-import Approach from '@/components/Approach';
-import Contact from '@/components/Contact';
+import type { Metadata } from 'next';
 
-export default function Home() {
-  return (
-    <>
-      <Navbar />
-      <main className='relative overflow-x-clip'>
-        <Hero />
-        <About />
-        <Work />
-        <Experience />
-        <Approach />
-        <Contact />
-      </main>
-    </>
-  );
+import Site from '@/components/Site';
+import { getPublished } from '@/lib/content/get';
+
+// The page is static. Publishing from the dashboard refreshes it right away;
+// this is only a safety net in case that refresh gets lost.
+export const revalidate = 3600;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { content } = await getPublished();
+  const title = content.seo.title || `${content.profile.name} · ${content.profile.role}`;
+  const description = content.seo.description || content.hero.intro;
+  return { title, description, openGraph: { title, description, type: 'website' } };
+}
+
+export default async function Home() {
+  const { content } = await getPublished();
+  return <Site content={content} />;
 }

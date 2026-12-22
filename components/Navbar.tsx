@@ -4,37 +4,47 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 
-import { navItems, profile } from '@/data';
+import { initials } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
-export default function Navbar() {
+export default function Navbar({
+  name,
+  email,
+  items,
+}: {
+  name: string;
+  email: string;
+  items: { name: string; link: string }[];
+}) {
   const [active, setActive] = useState<string>('');
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const links = items.map((item) => item.link).join(' ');
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-    const sections = navItems
-      .map((n) => document.querySelector(n.link))
-      .filter(Boolean) as Element[];
+  useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) setActive(`#${e.target.id}`);
-        });
+        for (const entry of entries) {
+          const link = `#${entry.target.id}`;
+          // Nothing is highlighted while a section without a menu item is on screen
+          setActive((current) => (entry.isIntersecting ? link : current === link ? '' : current));
+        }
       },
       { rootMargin: '-45% 0px -50% 0px' }
     );
-    sections.forEach((s) => observer.observe(s));
-
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      observer.disconnect();
-    };
-  }, []);
+    for (const link of links.split(' ')) {
+      const section = document.querySelector(link);
+      if (section) observer.observe(section);
+    }
+    return () => observer.disconnect();
+  }, [links]);
 
   return (
     <header className='fixed inset-x-0 top-0 z-50 px-4 pt-4'>
@@ -49,13 +59,13 @@ export default function Navbar() {
       >
         <a href='#top' className='flex items-center gap-2.5 pl-2 text-sm font-semibold tracking-tight'>
           <span className='grid h-7 w-7 place-items-center rounded-full bg-accent font-mono text-[11px] font-bold text-ink'>
-            AI
+            {initials(name)}
           </span>
-          <span className='hidden sm:inline'>{profile.name}</span>
+          <span className='hidden sm:inline'>{name}</span>
         </a>
 
         <ul className='hidden items-center gap-1 md:flex'>
-          {navItems.map((item) => (
+          {items.map((item) => (
             <li key={item.link}>
               <a
                 href={item.link}
@@ -79,7 +89,7 @@ export default function Navbar() {
 
         <div className='flex items-center gap-2'>
           <a
-            href={`mailto:${profile.email}`}
+            href={`mailto:${email}`}
             className='hidden rounded-full bg-bone px-4 py-2 text-sm font-medium text-ink transition hover:bg-accent sm:inline-block'
           >
             Let&apos;s talk
@@ -106,7 +116,7 @@ export default function Navbar() {
             className='mx-auto mt-2 max-w-site rounded-3xl border border-white/10 bg-ink-900/95 p-3 backdrop-blur-xl md:hidden'
           >
             <ul className='flex flex-col'>
-              {navItems.map((item) => (
+              {items.map((item) => (
                 <li key={item.link}>
                   <a
                     href={item.link}
@@ -120,7 +130,7 @@ export default function Navbar() {
               ))}
               <li className='mt-2'>
                 <a
-                  href={`mailto:${profile.email}`}
+                  href={`mailto:${email}`}
                   className='block rounded-2xl bg-accent px-4 py-3 text-center font-medium text-ink'
                 >
                   Let&apos;s talk

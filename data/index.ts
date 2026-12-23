@@ -75,9 +75,10 @@ export const defaultContent: SiteContent = {
         title: 'Prospera Real Estate System',
         category: 'Full Brokerage System',
         year: '2026',
-        description: '',
-        image: '',
-        tags: [],
+        description:
+          'Website and management system for a Lebanese real estate agency. Visitors search homes, land and offices in Beirut and Matn, and brokers manage their listings from a private dashboard.',
+        image: '/prospera.png',
+        tags: ['Next.js', 'TypeScript', 'MySQL'],
         url: 'https://prospera-real-estate-nu.vercel.app/',
       },
       {

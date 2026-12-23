@@ -22,7 +22,10 @@ for (const [net, bits] of [['::', 127], ['fc00::', 7], ['fe80::', 10], ['ff00::'
 
 /** Makes sure a link leads to the open internet and not into the network this runs in. */
 async function checkIsPublic(hostname: string) {
-  const found = await lookup(hostname.replace(/^\[|\]$/g, ''), { all: true }).catch(() => []);
+  const found = await lookup(hostname.replace(/^\[|\]$/g, ''), { all: true }).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOTFOUND') return [];
+    throw error;
+  });
   if (!found.length) throw new WebsiteError('There’s no website at this address. Check the link.');
   if (found.some(({ address }) => reserved.check(address, isIPv6(address) ? 'ipv6' : 'ipv4'))) {
     throw new WebsiteError('Use a link that everyone can open.');

@@ -33,7 +33,9 @@ async function findBrowser() {
     const unsafe = ['--disable-web-security', '--allow-running-insecure-content'];
     return {
       file: await unpacking,
-      flags: chromium.args.filter((flag) => !unsafe.includes(flag)),
+      // Vercel has no graphics card. Without the last one, a page with a moving slider can take half a minute
+      // to draw. 3D scenes show up either way.
+      flags: [...chromium.args.filter((flag) => !unsafe.includes(flag)), '--disable-gpu-compositing'],
     };
   }
   const file = installed.find((candidate) => existsSync(candidate));

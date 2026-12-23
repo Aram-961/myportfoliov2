@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { ImageOff, RotateCcw } from 'lucide-react';
+import { ImageOff, Loader2, RotateCcw } from 'lucide-react';
 
 import { LinkIcon, valueIconMap } from '@/components/icons';
 import { getHistory, getVersion, type HistoryResult } from '@/lib/admin-api';
@@ -21,6 +21,7 @@ import {
 } from './fields';
 import MapField from './MapField';
 import SortableList from './SortableList';
+import WebsiteField from './WebsiteField';
 
 const at = (path: string) => path as ContentPath;
 
@@ -136,6 +137,8 @@ function AboutPanel() {
 }
 
 function WorkPanel() {
+  const { lookOf } = useEditor().websites;
+  const isBusy = (item: Project) => lookOf(item)?.state === 'busy';
   return (
     <Panel title='Projects' intro='Drag to change the order. The first three also appear on the 3D layers.'>
       <HeadingField path='work.heading' label='Heading' />
@@ -153,17 +156,21 @@ function WorkPanel() {
             {item.image ? (
               // eslint-disable-next-line @next/next/no-img-element -- tiny thumbnails of files the page already uses
               <img src={item.image} alt='' className='h-full w-full object-cover object-left-top' />
+            ) : isBusy(item) ? (
+              <Loader2 size={14} className='animate-spin' aria-hidden />
             ) : (
               <ImageOff size={14} aria-hidden />
             )}
           </span>
         )}
       >
-        {(path) => (
+        {(path, item) => (
           <>
+            <WebsiteField path={at(`${path}.url`)} project={item} />
             <ImageField
               path={at(`${path}.image`)}
               label='Screenshot'
+              waiting={isBusy(item) ? 'Taking a screenshot' : undefined}
               hint='Wide screenshots work best. The card shows the top left of the image.'
             />
             <TextField path={at(`${path}.title`)} label='Name' />
@@ -172,13 +179,11 @@ function WorkPanel() {
               <TextField path={at(`${path}.year`)} label='Year' placeholder={String(new Date().getFullYear())} />
             </div>
             <TextArea path={at(`${path}.description`)} label='Description' />
-            <TagsField path={at(`${path}.tags`)} label='Built with' noun='a tool' />
-            <TextField
-              path={at(`${path}.url`)}
-              type='url'
-              label='Link'
-              placeholder='https://example.com'
-              hint='Leave this empty if there’s nothing to visit.'
+            <TagsField
+              path={at(`${path}.tags`)}
+              label='Built with'
+              noun='a tool'
+              hint='Some tools can’t be seen from outside, like TypeScript or a database. Add those yourself.'
             />
           </>
         )}

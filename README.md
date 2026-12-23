@@ -18,6 +18,7 @@ Open `/admin` on the site and sign in. You can change the intro, about text, pro
 - Changes stay in your browser as a draft until you press **Publish**. Publishing updates the site right away; no redeploy is needed.
 - The last 40 published versions are kept under **Versions**.
 - Words between `*asterisks*` in a heading are set in the italic serif.
+- When you add a project, start with its link. The screenshot and the tools it's built with fill in from the website. For a project that's already there, press **Fill in from website**.
 
 `data/index.ts` holds the starting content. The site shows it until the first publish.
 
@@ -39,11 +40,12 @@ Preview deployments read the live content but publish to a separate folder, so t
 
 ### On your computer
 
-Copy `.env.example` to `.env.local` and choose a password. Content is saved in `.data/`, which Git ignores.
+Copy `.env.example` to `.env.local` and choose a password. Content is saved in `.data/`, which Git ignores. Screenshots of websites need Chrome or Edge.
 
 ## How it fits together
 
 - `lib/content/schema.ts` describes everything that can be edited and checks it, in the form and again on the server.
 - `lib/content/store/` saves versions and images: Vercel Blob when deployed, files on your computer.
+- `lib/website/` opens a project's website in a browser without a window, takes the screenshot and recognises the tools. `tools.ts` lists what it knows.
 - `components/Site.tsx` is the whole public page. The live site and the dashboard's preview both use it.
 - `components/three/` holds the 3D scenes. They load when they come near the screen and pause when they leave it. Visitors who ask for less motion get still versions, and without WebGL the page works without them.

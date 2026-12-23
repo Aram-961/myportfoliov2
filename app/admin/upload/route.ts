@@ -1,8 +1,7 @@
-import { createHash } from 'node:crypto';
-
 import type { UploadResult } from '@/lib/admin-api';
 import { isSameOrigin, isSignedIn } from '@/lib/auth';
-import { getStore, mediaTypes } from '@/lib/content/store';
+import { saveMedia } from '@/lib/content/media';
+import { getStore } from '@/lib/content/store';
 import { reply } from '@/lib/http';
 
 // Vercel accepts request bodies up to 4.5 MB. The dashboard shrinks large
@@ -38,12 +37,10 @@ export async function POST(request: Request) {
   const type = imageType(file);
   if (!type) return fail(415, 'Use a PNG, JPG, WebP, AVIF or GIF image.');
 
-  const name = `${createHash('sha256').update(file).digest('hex').slice(0, 24)}.${type}`;
   try {
-    await store.putMedia(name, file, mediaTypes[type]);
+    return answer({ ok: true, path: await saveMedia(store, file, type) });
   } catch (error) {
     console.error('Image upload failed', error);
     return fail(502, 'The image couldn’t be saved. Try again.');
   }
-  return answer({ ok: true, path: `/media/${name}` });
 }

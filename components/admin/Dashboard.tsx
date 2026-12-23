@@ -27,6 +27,7 @@ import { EditorContext, type Notice, type PanelId } from './editor';
 import { plainButton, quietButton } from './fields';
 import { PanelView } from './panels';
 import Preview from './Preview';
+import { useWebsites } from './useWebsites';
 
 const panels: { id: PanelId; name: string; keys: (keyof SiteContent)[] }[] = [
   { id: 'intro', name: 'Intro', keys: ['profile', 'hero'] },
@@ -197,6 +198,8 @@ export default function Dashboard({
     [panel]
   );
 
+  const websites = useWebsites(draft, setDraft, setNotice);
+
   const editor = {
     draft,
     set,
@@ -206,6 +209,7 @@ export default function Dashboard({
     open,
     setOpen,
     notify: setNotice,
+    websites,
   };
 
   const go = (next: PanelId, options: { item?: string; scrollPreview?: boolean } = {}) => {
@@ -238,6 +242,10 @@ export default function Dashboard({
         text: paths.length === 1 ? 'One field needs a fix before this can go live.' : `${paths.length} fields need a fix before this can go live.`,
       });
       setTimeout(() => focusField(first), 50);
+      return;
+    }
+    if (draft.work.projects.some((project) => websites.lookOf(project)?.state === 'busy')) {
+      setNotice({ text: 'A screenshot is still on its way. Publish again in a few seconds.' });
       return;
     }
 

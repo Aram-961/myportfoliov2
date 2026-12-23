@@ -27,7 +27,7 @@ type FieldProps = {
 };
 
 /** Label, hint and message around an input. Everything is tied together for screen readers. */
-function Field({
+export function Field({
   path,
   label,
   hint,
@@ -438,7 +438,8 @@ export function IconField({ path }: { path: ContentPath }) {
   );
 }
 
-export function ImageField({ path, label, hint }: FieldProps) {
+/** `waiting` says what is on its way while a picture comes from somewhere else. */
+export function ImageField({ path, label, hint, waiting }: FieldProps & { waiting?: string }) {
   const { draft, set, errorAt } = useEditor();
   const [state, setState] = useState<'idle' | 'busy'>('idle');
   const [problem, setProblem] = useState<string | null>(null);
@@ -446,6 +447,7 @@ export function ImageField({ path, label, hint }: FieldProps) {
   const input = useRef<HTMLInputElement>(null);
   const image = String(getIn(draft, path) ?? '');
   const error = problem ?? errorAt(path);
+  const busy = state === 'busy' ? 'Uploading' : waiting;
 
   const upload = async (file: File | undefined) => {
     if (!file) return;
@@ -482,7 +484,7 @@ export function ImageField({ path, label, hint }: FieldProps) {
         onDrop={(event) => {
           event.preventDefault();
           setOver(false);
-          void upload(event.dataTransfer.files[0]);
+          if (!busy) void upload(event.dataTransfer.files[0]);
         }}
         className={cn(
           'relative grid aspect-[16/9] place-items-center overflow-hidden rounded-lg border bg-white/[0.035] transition',
@@ -494,7 +496,7 @@ export function ImageField({ path, label, hint }: FieldProps) {
           // eslint-disable-next-line @next/next/no-img-element -- drafts change too often for the optimizer
           <img src={image} alt='' className='absolute inset-0 h-full w-full object-cover object-left-top' />
         ) : (
-          state === 'idle' && (
+          !busy && (
             <button
               type='button'
               onClick={() => input.current?.click()}
@@ -506,10 +508,10 @@ export function ImageField({ path, label, hint }: FieldProps) {
             </button>
           )
         )}
-        {state === 'busy' && (
+        {busy && (
           <div role='status' className='absolute inset-0 grid place-items-center bg-ink/70 text-sm'>
             <span className='flex items-center gap-2'>
-              <Loader2 size={16} className='animate-spin' aria-hidden /> Uploading
+              <Loader2 size={16} className='animate-spin' aria-hidden /> {busy}
             </span>
           </div>
         )}
@@ -528,10 +530,10 @@ export function ImageField({ path, label, hint }: FieldProps) {
       />
       {image && (
         <div className='mt-2 flex gap-2'>
-          <button type='button' disabled={state === 'busy'} onClick={() => input.current?.click()} className={quietButton}>
+          <button type='button' disabled={Boolean(busy)} onClick={() => input.current?.click()} className={quietButton}>
             Replace image
           </button>
-          <button type='button' disabled={state === 'busy'} onClick={() => set(path, '')} className={plainButton}>
+          <button type='button' disabled={Boolean(busy)} onClick={() => set(path, '')} className={plainButton}>
             Remove
           </button>
         </div>

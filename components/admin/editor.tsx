@@ -5,6 +5,7 @@ import { createContext, useContext } from 'react';
 import type { ContentPath } from '@/lib/content/path';
 import type { SiteContent } from '@/lib/content/schema';
 import type { SectionId } from '@/lib/site';
+import type { useWebsites } from './useWebsites';
 
 export type PanelId = 'intro' | SectionId | 'settings' | 'history';
 
@@ -23,6 +24,8 @@ type Editor = {
   open: string | null;
   setOpen: (id: string | null) => void;
   notify: (notice: Notice) => void;
+  /** Fills in projects from their links */
+  websites: ReturnType<typeof useWebsites>;
 };
 
 export const EditorContext = createContext<Editor | null>(null);

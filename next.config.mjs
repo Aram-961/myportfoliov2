@@ -2,6 +2,8 @@
 const nextConfig = {
   // Loaded by Node directly; its HTTP client doesn't survive bundling.
   serverExternalPackages: ['@vercel/blob'],
+  // The browser that takes screenshots on Vercel. The build can't tell by itself that the route needs these files.
+  outputFileTracingIncludes: { '/admin/website': ['./node_modules/@sparticuz/chromium/bin/*'] },
   async headers() {
     return [
       {

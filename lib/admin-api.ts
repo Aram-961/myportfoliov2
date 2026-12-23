@@ -6,6 +6,7 @@ import type { VersionSummary } from '@/lib/content/store/types';
 
 export type SignInResult = { ok: true } | { ok: false; error: string };
 export type UploadResult = { ok: true; path: string } | { ok: false; error: string };
+export type WebsiteResult = { ok: true; image: string; tools: string[] } | { ok: false; error: string };
 
 type Refused = { ok: false; reason: 'signed-out' | 'no-storage' | 'failed' };
 export type HistoryResult = { ok: true; versions: VersionSummary[] } | Refused;
@@ -55,6 +56,15 @@ export const getHistory = () =>
 
 export const getVersion = (version: string) =>
   ask<VersionResult>(`/admin/versions/${encodeURIComponent(version)}`).catch((): VersionResult => failed());
+
+/** Takes a screenshot of a website and finds out which tools it's built with. */
+export const lookAtWebsite = (url: string) =>
+  ask<WebsiteResult>('/admin/website', post({ url })).catch(
+    (): WebsiteResult => ({
+      ok: false,
+      error: 'The screenshot didn’t work. Check your connection and try again.',
+    })
+  );
 
 export const uploadImage = (image: Blob) =>
   ask<UploadResult>('/admin/upload', { method: 'POST', body: image }).catch(

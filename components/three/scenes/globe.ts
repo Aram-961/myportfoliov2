@@ -271,5 +271,7 @@ export async function createGlobe(
       renderer.dispose();
     },
   };
+  // Otherwise the first frame waits for the shaders, and the whole page with it
+  await renderer.compileAsync(three, camera);
   return scene;
 }

@@ -34,6 +34,18 @@ const whenIdle = (run: () => void) => {
   return () => clearTimeout(id);
 };
 
+/** Seconds from one picture to the next with little to draw. An iPhone in Low Power Mode never shows more than 30 a second. */
+const displayPace = () =>
+  new Promise<number>((done) => {
+    const times: number[] = [];
+    const next = (time: number) => {
+      times.push(time);
+      if (times.length < 12) requestAnimationFrame(next);
+      else done(Math.min(...times.slice(1).map((later, i) => later - times[i])) / 1000);
+    };
+    requestAnimationFrame(next);
+  });
+
 /**
  * Hosts a three.js scene. It loads the scene shortly before it scrolls into view,
  * pauses it while it's off screen or the tab is hidden, and lowers the resolution
@@ -67,6 +79,7 @@ export default function SceneCanvas<S extends Scene>({ create, onReady, classNam
     let last = 0;
     let elapsed = 0;
     let slow = 0;
+    let tooLong = 0.026;
     let cancelIdle = () => {};
 
     const fit = () => {
@@ -80,8 +93,8 @@ export default function SceneCanvas<S extends Scene>({ create, onReady, classNam
       last = time;
       elapsed += Math.min(delta, 0.05);
       scene?.frame(Math.min(delta, 0.05), elapsed);
-      // Consistently under ~40 fps: draw fewer pixels
-      slow = delta > 0.026 ? slow + 1 : Math.max(0, slow - 2);
+      // Consistently under ~40 fps, and that's not just the pace of the display: draw fewer pixels
+      slow = delta > tooLong ? slow + 1 : Math.max(0, slow - 2);
       if (slow > 45 && ratio > 1) {
         ratio = Math.max(1, ratio * 0.75);
         slow = 0;
@@ -104,12 +117,13 @@ export default function SceneCanvas<S extends Scene>({ create, onReady, classNam
     const start = async () => {
       started = true;
       try {
-        const built = await build({ canvas, quality, still: motion.matches, ratio });
+        const [built, pace] = await Promise.all([build({ canvas, quality, still: motion.matches, ratio }), displayPace()]);
         if (gone) {
           built.dispose();
           return;
         }
         scene = built;
+        tooLong = Math.max(tooLong, pace * 1.5);
         fit();
         report(built);
         canvas.style.opacity = '1';

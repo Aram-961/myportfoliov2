@@ -19,18 +19,16 @@ function drive(scene: LayerStackScene, still: boolean) {
   let away = 0;
   scene.onFrame = (delta) => show.frame(delta, away);
 
-  const box = () => scene.canvas.getBoundingClientRect();
   const scroll = () => {
-    // It starts to close once it's on its way out at the top
-    const start = Math.min(box().top + window.scrollY, window.innerHeight * 0.1);
-    away = clamp((start - box().top) / (Math.min(window.innerHeight, 900) * 0.62));
+    // Measured by the stage and not by the window, whose height changes with the toolbars on phones
+    away = clamp(window.scrollY / (scene.canvas.clientHeight * 0.65));
   };
   const point = (event: PointerEvent) => {
     if (event.pointerType === 'mouse') scene.setPointer({ x: event.clientX, y: event.clientY });
   };
   const leave = () => scene.setPointer(null);
   const click = (event: MouseEvent) => {
-    const { left, right, top, bottom } = box();
+    const { left, right, top, bottom } = scene.canvas.getBoundingClientRect();
     const inside = event.clientX > left && event.clientX < right && event.clientY > top && event.clientY < bottom;
     if (inside && !(event.target as Element).closest('a, button')) show.press();
   };

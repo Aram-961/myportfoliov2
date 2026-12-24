@@ -17,7 +17,13 @@ export default function Hero({ content, layers }: { content: SiteContent; layers
   const hasWork = content.work.projects.some((project) => project.visible);
 
   return (
-    <section id='top' className='relative flex min-h-[min(100svh,62rem)] flex-col justify-end overflow-hidden pt-28 md:pt-32'>
+    <section
+      id='top'
+      className={cn(
+        'relative flex min-h-[min(100svh,62rem)] flex-col justify-end overflow-hidden md:pt-32',
+        layers ? 'pt-12' : 'pt-28'
+      )}
+    >
       {/* Background: grid + glow */}
       <div aria-hidden className='pointer-events-none absolute inset-0'>
         <div
@@ -39,15 +45,18 @@ export default function Hero({ content, layers }: { content: SiteContent; layers
         <div className='absolute -right-40 top-1/3 h-[380px] w-[380px] rounded-full bg-indigo-500/10 blur-[120px]' />
       </div>
 
+      {/*
+        On phones the 3D stage sits above the text and takes the room that's left. All heights there are in svh:
+        the height of the window itself changes while you scroll, because the browser's toolbars come and go.
+      */}
       {layers && (
-        <HeroLayers
-          content={layers}
-          className='hero-layers absolute inset-x-0 top-16 h-[min(34svh,300px)] md:inset-x-auto md:bottom-12 md:right-[max(0rem,calc((100vw-72rem)/2-12rem))] md:top-12 md:h-auto md:w-[50vw] md:max-w-[740px]'
-        />
+        <div className='relative max-md:mb-1 max-md:max-h-[min(82vw,30rem)] max-md:min-h-[clamp(10.5rem,30svh,18.75rem)] max-md:flex-auto md:absolute md:bottom-12 md:right-[max(0rem,calc((100vw-72rem)/2-12rem))] md:top-12 md:w-[50vw] md:max-w-[740px]'>
+          <HeroLayers content={layers} className='absolute inset-0' />
+        </div>
       )}
 
-      <div className={cn('container-site relative pb-14 md:pb-20', layers && 'hero-text-with-layers md:max-xl:pr-[48vw]')}>
-        <div className='hero-item mb-7 flex flex-wrap items-center gap-3 md:mb-8'>
+      <div className={cn('container-site relative pb-14 md:pb-20', layers && 'md:max-xl:pr-[48vw]')}>
+        <div className='hero-item mb-5 flex flex-wrap items-center gap-3 md:mb-8'>
           {profile.available && profile.availableText && (
             <span className='inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent-soft px-3 py-1.5 text-xs text-accent'>
               <span className='relative flex h-1.5 w-1.5'>
@@ -70,7 +79,7 @@ export default function Hero({ content, layers }: { content: SiteContent; layers
           emphasisClassName='text-accent'
           className={cn(
             layers
-              ? 'max-w-[35.5rem] text-[clamp(2.75rem,5.8vw,4.5rem)]'
+              ? 'max-w-[35.5rem] text-[clamp(2.4rem,11.3vw,2.75rem)] md:text-[clamp(2.75rem,5.8vw,4.5rem)]'
               : 'max-w-5xl text-[clamp(2.75rem,8vw,7rem)]',
             'text-balance font-semibold leading-[0.95] tracking-[-0.04em]'
           )}
@@ -78,12 +87,12 @@ export default function Hero({ content, layers }: { content: SiteContent; layers
 
         <div
           className={cn(
-            'mt-8 grid gap-9 md:mt-10',
+            'mt-6 grid gap-7 md:mt-10 md:gap-9',
             !layers && 'md:mt-14 md:grid-cols-[1fr_auto] md:items-end md:gap-10'
           )}
         >
           <p
-            className='hero-item max-w-[34rem] text-lg leading-relaxed text-bone-muted md:text-xl'
+            className='hero-item max-w-[34rem] text-[1.0625rem] leading-relaxed text-bone-muted md:text-xl'
             style={after(0.15)}
           >
             I&apos;m <span className='text-bone'>{profile.name}</span>. {hero.intro}
@@ -120,7 +129,7 @@ export default function Hero({ content, layers }: { content: SiteContent; layers
         </div>
       </div>
 
-      <div className='hero-item hero-end' style={after(0.4)}>
+      <div className='hero-item' style={after(0.4)}>
         <Marquee items={content.about.stack} />
       </div>
     </section>

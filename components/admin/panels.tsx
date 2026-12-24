@@ -301,7 +301,7 @@ function SettingsPanel() {
         </div>
       </Group>
       <Group title='Effects' hint='People who ask their device for less motion always get a still version.'>
-        <SwitchField path='effects.layers' label='3D layers' hint='Your page taken apart, in the intro and in Process.' />
+        <SwitchField path='effects.layers' label='3D layers' hint='Your page taken apart above its servers, in the intro and in Process. In the intro it keeps changing its design.' />
         <SwitchField path='effects.globe' label='Globe' hint='Shows your location in About, lit by where the sun is right now.' />
         <SwitchField path='effects.liquid' label='Liquid screenshots' hint='Project images ripple under the mouse.' />
       </Group>

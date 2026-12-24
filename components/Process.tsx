@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import Reveal from './Reveal';
 import SectionHeading from './SectionHeading';
 import LayerStack from './three/LayerStack';
-import type { LayerContent } from './three/scenes/layer-art';
+import type { LayerContent } from './three/scenes/designs/kit';
 import type { LayerStackScene, LayerTargets } from './three/scenes/layer-stack';
 import { clamp, smooth } from './three/types';
 
@@ -25,6 +25,7 @@ const targetsAt = (progress: number): LayerTargets => {
     spread: 1 - closing,
     turn: closing,
     finish: smooth((progress - 0.8) / 0.14),
+    work: 0.45,
   };
 };
 
@@ -108,7 +109,7 @@ function BuildUp({ steps, layers, onUnavailable }: { steps: ProcessStep[]; layer
       >
         <LayerStack
           content={layers}
-          initial={(still) => (still ? { spread: 1, turn: 0, finish: 0, build: 5 } : targetsAt(progress()))}
+          initial={(still) => (still ? { spread: 1, turn: 0, finish: 0, build: 5, work: 0.45 } : targetsAt(progress()))}
           drive={drive}
           onUnavailable={onUnavailable}
           className='h-full w-full'

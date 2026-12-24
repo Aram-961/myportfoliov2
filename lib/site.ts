@@ -1,4 +1,4 @@
-import type { LayerContent } from '@/components/three/scenes/layer-art';
+import type { LayerContent } from '@/components/three/scenes/designs/kit';
 import type { SiteContent } from '@/lib/content/schema';
 
 export function initials(name: string) {

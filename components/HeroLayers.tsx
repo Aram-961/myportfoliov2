@@ -1,45 +1,50 @@
 'use client';
 
 import LayerStack from './three/LayerStack';
-import type { LayerContent } from './three/scenes/layer-art';
+import { createShow } from './three/show';
+import type { LayerContent } from './three/scenes/designs/kit';
 import type { LayerStackScene, LayerTargets } from './three/scenes/layer-stack';
 import { clamp } from './three/types';
 
-const assembled: LayerTargets = { spread: 0, turn: 1, finish: 1, build: 5 };
-const exploded: LayerTargets = { spread: 1, turn: 0, finish: 0, build: 5 };
+const closed: LayerTargets = { spread: 0, turn: 1, finish: 1, build: 5, work: 0 };
+const apart: LayerTargets = { spread: 1, turn: 0, finish: 0, build: 5, work: 0.5 };
 
 /**
- * The finished page appears first, then comes apart into its layers. Scrolling
- * away puts it back together.
+ * Runs the show: the finished page comes apart, the servers send up another design, and
+ * it closes again. Scrolling away closes it too.
  */
 function drive(scene: LayerStackScene, still: boolean) {
   if (still) return () => {};
-  let opened = false;
+  const show = createShow(scene);
+  let away = 0;
+  scene.onFrame = (delta) => show.frame(delta, away);
 
-  const update = () => {
-    const distance = Math.min(window.innerHeight, 900) * 0.62;
-    const scrolled = clamp(window.scrollY / distance);
-    Object.assign(
-      scene.targets,
-      opened ? { spread: 1 - scrolled, turn: scrolled, finish: clamp(scrolled * 1.6 - 0.6) } : assembled
-    );
+  const box = () => scene.canvas.getBoundingClientRect();
+  const scroll = () => {
+    // It starts to close once it's on its way out at the top
+    const start = Math.min(box().top + window.scrollY, window.innerHeight * 0.1);
+    away = clamp((start - box().top) / (Math.min(window.innerHeight, 900) * 0.62));
   };
   const point = (event: PointerEvent) => {
     if (event.pointerType === 'mouse') scene.setPointer({ x: event.clientX, y: event.clientY });
   };
   const leave = () => scene.setPointer(null);
+  const click = (event: MouseEvent) => {
+    const { left, right, top, bottom } = box();
+    const inside = event.clientX > left && event.clientX < right && event.clientY > top && event.clientY < bottom;
+    if (inside && !(event.target as Element).closest('a, button')) show.press();
+  };
 
-  const timer = setTimeout(() => {
-    opened = true;
-    update();
-  }, 1000);
-  window.addEventListener('scroll', update, { passive: true });
+  scroll();
+  window.addEventListener('scroll', scroll, { passive: true });
   window.addEventListener('pointermove', point, { passive: true });
+  window.addEventListener('click', click);
   document.documentElement.addEventListener('pointerleave', leave);
   return () => {
-    clearTimeout(timer);
-    window.removeEventListener('scroll', update);
+    scene.onFrame = null;
+    window.removeEventListener('scroll', scroll);
     window.removeEventListener('pointermove', point);
+    window.removeEventListener('click', click);
     document.documentElement.removeEventListener('pointerleave', leave);
   };
 }
@@ -48,7 +53,8 @@ export default function HeroLayers({ content, className }: { content: LayerConte
   return (
     <LayerStack
       content={content}
-      initial={(still) => (still ? exploded : assembled)}
+      initial={(still) => (still ? apart : closed)}
+      changing
       drive={drive}
       className={className}
     />

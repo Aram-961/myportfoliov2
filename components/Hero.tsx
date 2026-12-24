@@ -8,7 +8,7 @@ import HeroLayers from './HeroLayers';
 import LocalTime from './LocalTime';
 import Magnetic from './Magnetic';
 import Marquee from './Marquee';
-import type { LayerContent } from './three/scenes/layer-art';
+import type { LayerContent } from './three/scenes/designs/kit';
 
 const after = (seconds: number) => ({ '--delay': `${seconds}s` }) as CSSProperties;
 
@@ -42,11 +42,11 @@ export default function Hero({ content, layers }: { content: SiteContent; layers
       {layers && (
         <HeroLayers
           content={layers}
-          className='hero-layers absolute inset-x-0 top-16 h-[min(34svh,300px)] md:inset-x-auto md:bottom-12 md:right-[max(-1.5rem,calc((100vw-72rem)/2-10rem))] md:top-12 md:h-auto md:w-[50vw] md:max-w-[740px] md:[mask-image:linear-gradient(to_right,transparent,black_24%)]'
+          className='hero-layers absolute inset-x-0 top-16 h-[min(34svh,300px)] md:inset-x-auto md:bottom-12 md:right-[max(0rem,calc((100vw-72rem)/2-12rem))] md:top-12 md:h-auto md:w-[50vw] md:max-w-[740px]'
         />
       )}
 
-      <div className={cn('container-site relative pb-14 md:pb-20', layers && 'hero-text-with-layers')}>
+      <div className={cn('container-site relative pb-14 md:pb-20', layers && 'hero-text-with-layers md:max-xl:pr-[48vw]')}>
         <div className='hero-item mb-7 flex flex-wrap items-center gap-3 md:mb-8'>
           {profile.available && profile.availableText && (
             <span className='inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent-soft px-3 py-1.5 text-xs text-accent'>
@@ -120,7 +120,7 @@ export default function Hero({ content, layers }: { content: SiteContent; layers
         </div>
       </div>
 
-      <div className='hero-item' style={after(0.4)}>
+      <div className='hero-item hero-end' style={after(0.4)}>
         <Marquee items={content.about.stack} />
       </div>
     </section>

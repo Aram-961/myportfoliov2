@@ -104,7 +104,7 @@ export default function SceneCanvas<S extends Scene>({ create, onReady, classNam
     const start = async () => {
       started = true;
       try {
-        const built = await build({ canvas, quality, still: motion.matches });
+        const built = await build({ canvas, quality, still: motion.matches, ratio });
         if (gone) {
           built.dispose();
           return;
@@ -140,8 +140,13 @@ export default function SceneCanvas<S extends Scene>({ create, onReady, classNam
       canvas.style.opacity = '0';
     };
     const restored = () => {
-      fit();
-      canvas.style.opacity = '1';
+      // three.js listens for this too, and has to go first
+      setTimeout(async () => {
+        await scene?.restore?.();
+        if (gone) return;
+        fit();
+        canvas.style.opacity = '1';
+      });
     };
 
     nearby.observe(root);

@@ -48,4 +48,4 @@ Copy `.env.example` to `.env.local` and choose a password. Content is saved in `
 - `lib/content/store/` saves versions and images: Vercel Blob when deployed, files on your computer.
 - `lib/website/` opens a project's website in a browser without a window, takes the screenshot and recognises the tools. `tools.ts` lists what it knows.
 - `components/Site.tsx` is the whole public page. The live site and the dashboard's preview both use it.
-- `components/three/` holds the 3D scenes. They load when they come near the screen and pause when they leave it. Visitors who ask for less motion get still versions, and without WebGL the page works without them.
+- `components/three/` holds the 3D scenes. They load when they come near the screen and pause when they leave it. Visitors who ask for less motion get still versions, and without WebGL the page works without them. The designs the page goes through in the intro are in `components/three/scenes/designs/`, one file each; add one to the list in `index.ts` and it joins the round. A worker draws them, so the page never waits.

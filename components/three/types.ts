@@ -4,12 +4,16 @@ export type SceneContext = {
   quality: 'high' | 'low';
   /** The visitor asked for reduced motion: the scene is drawn once and doesn't move */
   still: boolean;
+  /** Pixels drawn for every CSS pixel */
+  ratio: number;
 };
 
 export interface Scene {
   resize(width: number, height: number, pixelRatio: number): void;
   /** Draws a frame. `delta` is the time since the previous one, in seconds. */
   frame(delta: number, elapsed: number): void;
+  /** Draws everything again after the browser took the graphics card away for a while */
+  restore?(): Promise<void>;
   dispose(): void;
 }
 

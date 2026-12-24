@@ -3,20 +3,25 @@
 import { useEffect, useEffectEvent, useRef } from 'react';
 
 import SceneCanvas from './SceneCanvas';
-import type { LayerContent } from './scenes/layer-art';
+import type { LayerContent } from './scenes/designs/kit';
 import type { LayerStackScene, LayerTargets } from './scenes/layer-stack';
-import type { SceneContext } from './types';
+import { breathe, type SceneContext } from './types';
 
-/** The exploded interface. `drive` connects it to scrolling and returns a cleanup function. */
+/**
+ * The website taken apart into sheets, above the servers it comes from. `drive` moves it
+ * and returns a cleanup function; with `changing` it goes through several designs.
+ */
 export default function LayerStack({
   content,
   initial,
+  changing = false,
   drive,
   onUnavailable,
   className,
 }: {
   content: LayerContent;
   initial: (still: boolean) => LayerTargets;
+  changing?: boolean;
   drive: (scene: LayerStackScene, still: boolean) => () => void;
   onUnavailable?: () => void;
   className?: string;
@@ -28,7 +33,8 @@ export default function LayerStack({
   const create = async (context: SceneContext) => {
     still.current = context.still;
     const { createLayerStack } = await import('./scenes/layer-stack');
-    return createLayerStack(context, content, initial(context.still));
+    await breathe();
+    return createLayerStack(context, content, { initial: initial(context.still), changing });
   };
 
   const onReady = (ready: LayerStackScene | null) => {
